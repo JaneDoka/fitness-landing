@@ -1,0 +1,1261 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IRON GYM — Железный Характер</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0A0A0A;
+      --bg2: #111111;
+      --bg3: #181818;
+      --accent: #FF3D00;
+      --accent-dark: #cc3100;
+      --gold: #FFD700;
+      --text: #ffffff;
+      --text-muted: #aaaaaa;
+      --border: rgba(255,255,255,0.08);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Roboto', sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* ===== SCROLLBAR ===== */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: var(--accent); border-radius: 3px; }
+
+    /* ===== NAVBAR ===== */
+    .navbar {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 5%;
+      height: 70px;
+      background: rgba(10,10,10,0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      transition: background 0.3s, box-shadow 0.3s;
+    }
+    .navbar.scrolled {
+      background: rgba(10,10,10,0.99);
+      box-shadow: 0 2px 30px rgba(255,61,0,0.15);
+    }
+    .nav-logo {
+      font-family: 'Oswald', sans-serif;
+      font-size: 1.7rem;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-decoration: none;
+      color: var(--text);
+    }
+    .nav-logo span { color: var(--accent); }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 2rem;
+      list-style: none;
+    }
+    .nav-links a {
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 0.85rem;
+      font-weight: 500;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      transition: color 0.25s;
+    }
+    .nav-links a:hover { color: var(--accent); }
+    .nav-cta {
+      background: var(--accent);
+      color: #fff !important;
+      padding: 9px 22px;
+      border-radius: 3px;
+      font-weight: 700 !important;
+      transition: background 0.25s, transform 0.2s !important;
+    }
+    .nav-cta:hover { background: var(--accent-dark) !important; transform: translateY(-2px); }
+
+    /* burger */
+    .burger {
+      display: none;
+      flex-direction: column;
+      gap: 5px;
+      cursor: pointer;
+      padding: 5px;
+      background: none;
+      border: none;
+    }
+    .burger span {
+      display: block;
+      width: 26px; height: 2px;
+      background: var(--text);
+      border-radius: 2px;
+      transition: all 0.3s;
+    }
+    .burger.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+    .burger.open span:nth-child(2) { opacity: 0; }
+    .burger.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+    .mobile-menu {
+      display: none;
+      position: fixed;
+      top: 70px; left: 0; right: 0;
+      background: rgba(10,10,10,0.98);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      z-index: 999;
+      padding: 1.5rem 5%;
+      flex-direction: column;
+      gap: 1.2rem;
+    }
+    .mobile-menu.open { display: flex; }
+    .mobile-menu a {
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 1rem;
+      font-weight: 500;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      transition: color 0.25s;
+      padding: 0.4rem 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .mobile-menu a:hover { color: var(--accent); }
+
+    /* ===== HERO ===== */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+      padding: 120px 5% 80px;
+    }
+
+    .hero-bg {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse at 60% 40%, rgba(255,61,0,0.18) 0%, transparent 60%),
+                  radial-gradient(ellipse at 20% 70%, rgba(255,215,0,0.08) 0%, transparent 50%),
+                  var(--bg);
+      z-index: 0;
+    }
+
+    /* animated shapes */
+    .shape {
+      position: absolute;
+      opacity: 0.06;
+      animation: floatShape 8s ease-in-out infinite;
+    }
+    .shape-1 {
+      width: 400px; height: 400px;
+      border: 2px solid var(--accent);
+      top: 10%; left: -8%;
+      transform: rotate(20deg);
+      animation-delay: 0s;
+    }
+    .shape-2 {
+      width: 250px; height: 250px;
+      border: 2px solid var(--gold);
+      bottom: 15%; right: 5%;
+      transform: rotate(-15deg);
+      animation-delay: -3s;
+    }
+    .shape-3 {
+      width: 180px; height: 180px;
+      background: var(--accent);
+      top: 30%; right: 12%;
+      clip-path: polygon(50% 0%, 0% 100%, 100% 100%);
+      animation-delay: -5s;
+    }
+    .shape-4 {
+      width: 120px; height: 120px;
+      border: 2px solid var(--accent);
+      border-radius: 50%;
+      bottom: 25%; left: 10%;
+      animation-delay: -2s;
+    }
+    .shape-5 {
+      width: 60px; height: 60px;
+      background: var(--gold);
+      top: 55%; left: 30%;
+      clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%);
+      animation-delay: -6s;
+    }
+    @keyframes floatShape {
+      0%, 100% { transform: translateY(0) rotate(20deg); }
+      50% { transform: translateY(-25px) rotate(25deg); }
+    }
+    .shape-2 { animation-name: floatShape2; }
+    @keyframes floatShape2 {
+      0%, 100% { transform: translateY(0) rotate(-15deg); }
+      50% { transform: translateY(20px) rotate(-20deg); }
+    }
+
+    /* scanning line */
+    .hero::after {
+      content: '';
+      position: absolute;
+      left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--accent), transparent);
+      animation: scanLine 4s linear infinite;
+      z-index: 1;
+    }
+    @keyframes scanLine {
+      0% { top: 0; opacity: 1; }
+      100% { top: 100%; opacity: 0; }
+    }
+
+    .hero-content { position: relative; z-index: 2; max-width: 850px; }
+
+    .hero-eyebrow {
+      font-family: 'Oswald', sans-serif;
+      font-size: 0.85rem;
+      letter-spacing: 5px;
+      color: var(--accent);
+      text-transform: uppercase;
+      margin-bottom: 1.2rem;
+    }
+    .hero-title {
+      font-family: 'Oswald', sans-serif;
+      font-size: clamp(3rem, 9vw, 7rem);
+      font-weight: 700;
+      line-height: 0.95;
+      text-transform: uppercase;
+      letter-spacing: -1px;
+      margin-bottom: 1.5rem;
+    }
+    .hero-title .line1 { display: block; color: var(--text); }
+    .hero-title .line2 {
+      display: block;
+      color: transparent;
+      -webkit-text-stroke: 2px var(--accent);
+    }
+    .hero-sub {
+      font-size: 1.1rem;
+      color: var(--text-muted);
+      line-height: 1.7;
+      max-width: 550px;
+      margin: 0 auto 2.5rem;
+      font-weight: 300;
+    }
+    .hero-buttons { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
+
+    /* ===== BUTTONS ===== */
+    .btn {
+      display: inline-block;
+      padding: 16px 36px;
+      font-family: 'Oswald', sans-serif;
+      font-size: 1rem;
+      font-weight: 600;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      text-decoration: none;
+      border-radius: 3px;
+      cursor: pointer;
+      transition: all 0.28s;
+      border: 2px solid transparent;
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      box-shadow: 0 0 30px rgba(255,61,0,0.35);
+    }
+    .btn-primary:hover {
+      background: transparent;
+      border-color: var(--accent);
+      color: var(--accent);
+      box-shadow: 0 0 40px rgba(255,61,0,0.5);
+      transform: translateY(-3px);
+    }
+    .btn-outline {
+      background: transparent;
+      border-color: rgba(255,255,255,0.3);
+      color: var(--text);
+    }
+    .btn-outline:hover {
+      border-color: var(--gold);
+      color: var(--gold);
+      box-shadow: 0 0 25px rgba(255,215,0,0.2);
+      transform: translateY(-3px);
+    }
+
+    .hero-stats {
+      margin-top: 4rem;
+      display: flex;
+      gap: 3rem;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    .stat-item { text-align: center; }
+    .stat-num {
+      font-family: 'Oswald', sans-serif;
+      font-size: 2.5rem;
+      font-weight: 700;
+      color: var(--accent);
+      line-height: 1;
+    }
+    .stat-num span { color: var(--gold); }
+    .stat-label {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin-top: 0.3rem;
+    }
+
+    /* ===== SECTIONS COMMON ===== */
+    section { padding: 100px 5%; }
+    .section-label {
+      font-family: 'Oswald', sans-serif;
+      font-size: 0.8rem;
+      letter-spacing: 5px;
+      color: var(--accent);
+      text-transform: uppercase;
+      display: block;
+      margin-bottom: 0.8rem;
+    }
+    .section-title {
+      font-family: 'Oswald', sans-serif;
+      font-size: clamp(2rem, 5vw, 3.5rem);
+      font-weight: 700;
+      text-transform: uppercase;
+      line-height: 1.05;
+      margin-bottom: 1rem;
+    }
+    .section-sub {
+      color: var(--text-muted);
+      font-size: 1rem;
+      line-height: 1.7;
+      max-width: 560px;
+      font-weight: 300;
+    }
+    .section-header { margin-bottom: 3.5rem; }
+    .title-accent { color: var(--accent); }
+
+    /* ===== PROGRAMS ===== */
+    #programs { background: var(--bg2); }
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.5rem;
+    }
+    .program-card {
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 2.5rem 2rem;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.3s, box-shadow 0.3s, border-color 0.3s;
+      cursor: default;
+    }
+    .program-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(255,61,0,0.06) 0%, transparent 60%);
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+    .program-card:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 20px 60px rgba(255,61,0,0.2);
+      border-color: rgba(255,61,0,0.4);
+    }
+    .program-card:hover::before { opacity: 1; }
+
+    .card-icon {
+      font-size: 3rem;
+      margin-bottom: 1.2rem;
+      display: block;
+    }
+    .card-title {
+      font-family: 'Oswald', sans-serif;
+      font-size: 1.5rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      margin-bottom: 0.8rem;
+      color: var(--text);
+    }
+    .card-desc {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      line-height: 1.7;
+      margin-bottom: 1.5rem;
+    }
+    .card-features {
+      list-style: none;
+      margin-bottom: 1.8rem;
+    }
+    .card-features li {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      padding: 0.3rem 0;
+      padding-left: 1.2rem;
+      position: relative;
+    }
+    .card-features li::before {
+      content: '▸';
+      position: absolute;
+      left: 0;
+      color: var(--accent);
+    }
+    .btn-card {
+      display: inline-block;
+      padding: 10px 24px;
+      font-family: 'Oswald', sans-serif;
+      font-size: 0.85rem;
+      font-weight: 600;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      text-decoration: none;
+      border: 1px solid var(--accent);
+      color: var(--accent);
+      border-radius: 3px;
+      transition: all 0.25s;
+      cursor: pointer;
+      background: transparent;
+    }
+    .btn-card:hover {
+      background: var(--accent);
+      color: #fff;
+      box-shadow: 0 0 20px rgba(255,61,0,0.4);
+    }
+
+    /* ===== TRAINERS ===== */
+    #trainers { background: var(--bg); }
+    .trainers-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+      gap: 1.5rem;
+    }
+    .trainer-card {
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 2.5rem 2rem;
+      text-align: center;
+      transition: transform 0.3s, box-shadow 0.3s, border-color 0.3s;
+    }
+    .trainer-card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 20px 50px rgba(255,215,0,0.1);
+      border-color: rgba(255,215,0,0.3);
+    }
+    .trainer-avatar {
+      width: 100px; height: 100px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 3rem;
+      margin: 0 auto 1.5rem;
+      border: 3px solid var(--border);
+      transition: border-color 0.3s;
+    }
+    .trainer-card:hover .trainer-avatar { border-color: var(--gold); }
+    .trainer-name {
+      font-family: 'Oswald', sans-serif;
+      font-size: 1.4rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      margin-bottom: 0.3rem;
+    }
+    .trainer-spec {
+      color: var(--accent);
+      font-size: 0.85rem;
+      font-weight: 500;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      margin-bottom: 0.8rem;
+    }
+    .trainer-exp {
+      display: inline-block;
+      background: rgba(255,215,0,0.1);
+      border: 1px solid rgba(255,215,0,0.25);
+      color: var(--gold);
+      font-size: 0.8rem;
+      padding: 4px 14px;
+      border-radius: 20px;
+      font-weight: 500;
+      margin-bottom: 1rem;
+    }
+    .trainer-bio {
+      color: var(--text-muted);
+      font-size: 0.88rem;
+      line-height: 1.65;
+    }
+
+    /* ===== PRICING ===== */
+    #pricing { background: var(--bg2); }
+    .pricing-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+      gap: 1.5rem;
+      align-items: start;
+    }
+    .price-card {
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 2.5rem 2rem;
+      position: relative;
+      transition: transform 0.3s, box-shadow 0.3s;
+    }
+    .price-card.featured {
+      border-color: var(--accent);
+      background: linear-gradient(180deg, rgba(255,61,0,0.08) 0%, var(--bg3) 100%);
+      transform: scale(1.03);
+    }
+    .price-card:not(.featured):hover {
+      transform: translateY(-6px);
+      box-shadow: 0 20px 50px rgba(0,0,0,0.4);
+    }
+    .price-card.featured:hover {
+      transform: scale(1.03) translateY(-4px);
+      box-shadow: 0 25px 60px rgba(255,61,0,0.25);
+    }
+    .price-badge {
+      position: absolute;
+      top: -14px; left: 50%; transform: translateX(-50%);
+      background: var(--accent);
+      color: #fff;
+      font-family: 'Oswald', sans-serif;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 2px;
+      padding: 5px 18px;
+      border-radius: 20px;
+      white-space: nowrap;
+    }
+    .price-name {
+      font-family: 'Oswald', sans-serif;
+      font-size: 1.3rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      margin-bottom: 1.2rem;
+      color: var(--text-muted);
+    }
+    .price-amount {
+      margin-bottom: 0.3rem;
+    }
+    .price-num {
+      font-family: 'Oswald', sans-serif;
+      font-size: 3.5rem;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1;
+    }
+    .price-num sup { font-size: 1.5rem; vertical-align: super; }
+    .price-period {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-bottom: 1.8rem;
+    }
+    .price-divider {
+      height: 1px;
+      background: var(--border);
+      margin-bottom: 1.5rem;
+    }
+    .price-list {
+      list-style: none;
+      margin-bottom: 2rem;
+    }
+    .price-list li {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      padding: 0.45rem 0;
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+    }
+    .price-list li .check {
+      color: var(--accent);
+      font-size: 1rem;
+      flex-shrink: 0;
+    }
+    .price-list li.disabled { opacity: 0.35; text-decoration: line-through; }
+    .btn-price {
+      display: block;
+      width: 100%;
+      padding: 14px;
+      font-family: 'Oswald', sans-serif;
+      font-size: 0.95rem;
+      font-weight: 600;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      text-align: center;
+      border-radius: 3px;
+      cursor: pointer;
+      transition: all 0.25s;
+      border: 2px solid var(--accent);
+      color: var(--accent);
+      background: transparent;
+    }
+    .btn-price:hover, .btn-price.solid {
+      background: var(--accent);
+      color: #fff;
+      box-shadow: 0 0 25px rgba(255,61,0,0.4);
+    }
+    .btn-price.solid:hover {
+      background: var(--accent-dark);
+      box-shadow: 0 0 35px rgba(255,61,0,0.5);
+    }
+
+    /* ===== CONTACTS ===== */
+    #contacts { background: var(--bg); }
+    .contacts-wrap {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4rem;
+      align-items: start;
+    }
+    .contact-info-list { list-style: none; margin-bottom: 2.5rem; }
+    .contact-info-list li {
+      display: flex;
+      gap: 1rem;
+      align-items: flex-start;
+      padding: 1.2rem 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .contact-info-list li:last-child { border-bottom: none; }
+    .contact-icon {
+      font-size: 1.5rem;
+      flex-shrink: 0;
+      width: 40px;
+      text-align: center;
+    }
+    .contact-detail-label {
+      font-size: 0.75rem;
+      color: var(--accent);
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      font-weight: 500;
+      margin-bottom: 0.2rem;
+    }
+    .contact-detail-val {
+      font-size: 1rem;
+      color: var(--text);
+      font-weight: 400;
+    }
+    .contact-detail-val small {
+      display: block;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      margin-top: 0.15rem;
+    }
+
+    /* form */
+    .contact-form {
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 2.5rem 2rem;
+    }
+    .form-title {
+      font-family: 'Oswald', sans-serif;
+      font-size: 1.5rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      margin-bottom: 0.5rem;
+    }
+    .form-sub {
+      color: var(--text-muted);
+      font-size: 0.875rem;
+      margin-bottom: 1.8rem;
+      line-height: 1.5;
+    }
+    .form-group { margin-bottom: 1.2rem; }
+    .form-group label {
+      display: block;
+      font-size: 0.75rem;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 0.5rem;
+    }
+    .form-control {
+      width: 100%;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 12px 16px;
+      border-radius: 3px;
+      font-family: 'Roboto', sans-serif;
+      font-size: 0.95rem;
+      transition: border-color 0.25s, box-shadow 0.25s;
+      outline: none;
+    }
+    .form-control:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(255,61,0,0.12);
+    }
+    select.form-control option { background: var(--bg3); }
+    .btn-submit {
+      width: 100%;
+      padding: 15px;
+      background: var(--accent);
+      color: #fff;
+      font-family: 'Oswald', sans-serif;
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      border: none;
+      border-radius: 3px;
+      cursor: pointer;
+      transition: all 0.25s;
+      box-shadow: 0 0 25px rgba(255,61,0,0.3);
+      margin-top: 0.5rem;
+    }
+    .btn-submit:hover {
+      background: var(--accent-dark);
+      transform: translateY(-2px);
+      box-shadow: 0 5px 35px rgba(255,61,0,0.5);
+    }
+    .form-note {
+      text-align: center;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 0.8rem;
+    }
+
+    /* success message */
+    .success-msg {
+      display: none;
+      text-align: center;
+      padding: 1.5rem;
+      background: rgba(0,200,100,0.08);
+      border: 1px solid rgba(0,200,100,0.25);
+      border-radius: 4px;
+      color: #00c864;
+      font-weight: 500;
+      margin-top: 1rem;
+    }
+
+    /* ===== FOOTER ===== */
+    footer {
+      background: #050505;
+      border-top: 1px solid var(--border);
+      padding: 3rem 5%;
+      text-align: center;
+    }
+    .footer-logo {
+      font-family: 'Oswald', sans-serif;
+      font-size: 2rem;
+      font-weight: 700;
+      letter-spacing: 3px;
+      margin-bottom: 0.5rem;
+    }
+    .footer-logo span { color: var(--accent); }
+    .footer-tagline {
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin-bottom: 1.5rem;
+    }
+    .footer-nav {
+      display: flex;
+      justify-content: center;
+      gap: 2rem;
+      flex-wrap: wrap;
+      list-style: none;
+      margin-bottom: 1.5rem;
+    }
+    .footer-nav a {
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 0.8rem;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      transition: color 0.25s;
+    }
+    .footer-nav a:hover { color: var(--accent); }
+    .footer-copy {
+      color: rgba(255,255,255,0.2);
+      font-size: 0.8rem;
+    }
+    .footer-copy span { color: var(--accent); }
+
+    /* ===== SCROLL REVEAL ===== */
+    .reveal {
+      opacity: 0;
+      transform: translateY(40px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .reveal-delay-1 { transition-delay: 0.1s; }
+    .reveal-delay-2 { transition-delay: 0.2s; }
+    .reveal-delay-3 { transition-delay: 0.3s; }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 900px) {
+      .contacts-wrap { grid-template-columns: 1fr; gap: 2.5rem; }
+      .price-card.featured { transform: scale(1); }
+      .price-card.featured:hover { transform: translateY(-6px); }
+    }
+
+    @media (max-width: 768px) {
+      .nav-links { display: none; }
+      .burger { display: flex; }
+      section { padding: 70px 5%; }
+      .hero-stats { gap: 2rem; }
+      .stat-num { font-size: 2rem; }
+    }
+
+    @media (max-width: 480px) {
+      .hero-title { font-size: 2.6rem; }
+      .hero-buttons { flex-direction: column; align-items: center; }
+      .btn { width: 100%; max-width: 300px; text-align: center; }
+    }
+
+    /* ===== DIVIDER ===== */
+    .section-divider {
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--accent), transparent);
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+  </style>
+</head>
+<body>
+
+<!-- ===== NAVBAR ===== -->
+<nav class="navbar" id="navbar">
+  <a href="#hero" class="nav-logo"><span>IRON</span> GYM</a>
+  <ul class="nav-links">
+    <li><a href="#programs">Программы</a></li>
+    <li><a href="#trainers">Тренеры</a></li>
+    <li><a href="#pricing">Цены</a></li>
+    <li><a href="#contacts">Контакты</a></li>
+    <li><a href="#contacts" class="nav-cta">Записаться</a></li>
+  </ul>
+  <button class="burger" id="burger" aria-label="Меню">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<div class="mobile-menu" id="mobileMenu">
+  <a href="#programs" class="mobile-link">Программы</a>
+  <a href="#trainers" class="mobile-link">Тренеры</a>
+  <a href="#pricing" class="mobile-link">Цены</a>
+  <a href="#contacts" class="mobile-link">Контакты</a>
+  <a href="#contacts" class="mobile-link" style="color:var(--accent);">Записаться →</a>
+</div>
+
+<!-- ===== HERO ===== -->
+<section class="hero" id="hero">
+  <div class="hero-bg"></div>
+  <div class="shape shape-1"></div>
+  <div class="shape shape-2"></div>
+  <div class="shape shape-3"></div>
+  <div class="shape shape-4"></div>
+  <div class="shape shape-5"></div>
+
+  <div class="hero-content">
+    <span class="hero-eyebrow">IRON GYM — МОСКВА С 2015</span>
+    <h1 class="hero-title">
+      <span class="line1">ЖЕЛЕЗНЫЙ</span>
+      <span class="line2">ХАРАКТЕР</span>
+    </h1>
+    <p class="hero-sub">
+      Место, где рождаются чемпионы. Профессиональное оборудование, опытные тренеры и атмосфера, которая заставит вас выложиться на 100%.
+    </p>
+    <div class="hero-buttons">
+      <a href="#contacts" class="btn btn-primary">Начать тренировки</a>
+      <a href="#programs" class="btn btn-outline">Расписание</a>
+    </div>
+    <div class="hero-stats">
+      <div class="stat-item">
+        <div class="stat-num">12<span>+</span></div>
+        <div class="stat-label">Лет опыта</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num">3500<span>+</span></div>
+        <div class="stat-label">Участников</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num">24<span>/7</span></div>
+        <div class="stat-label">Открыты</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num">18<span>+</span></div>
+        <div class="stat-label">Тренеров</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- ===== PROGRAMS ===== -->
+<section id="programs">
+  <div class="section-header reveal">
+    <span class="section-label">Наши программы</span>
+    <h2 class="section-title">ВЫБЕРИ СВОЁ <span class="title-accent">НАПРАВЛЕНИЕ</span></h2>
+    <p class="section-sub">Каждая программа разработана под конкретные цели — от набора массы до сжигания жира.</p>
+  </div>
+
+  <div class="cards-grid">
+    <div class="program-card reveal reveal-delay-1">
+      <span class="card-icon">🏋️</span>
+      <div class="card-title">Силовые тренировки</div>
+      <p class="card-desc">Классический бодибилдинг и пауэрлифтинг для максимального роста мышечной массы и силы.</p>
+      <ul class="card-features">
+        <li>Периодизация нагрузок</li>
+        <li>Индивидуальный план питания</li>
+        <li>Работа со свободными весами</li>
+        <li>Программы на массу и рельеф</li>
+      </ul>
+      <a href="#contacts" class="btn-card">Записаться</a>
+    </div>
+
+    <div class="program-card reveal reveal-delay-2">
+      <span class="card-icon">🔥</span>
+      <div class="card-title">Кардио</div>
+      <p class="card-desc">Интенсивные кардио-сессии для сжигания жира, укрепления сердца и выносливости.</p>
+      <ul class="card-features">
+        <li>HIIT-тренировки</li>
+        <li>Беговые дорожки и велотренажёры</li>
+        <li>Табата и интервальный тренинг</li>
+        <li>Жиросжигающие программы</li>
+      </ul>
+      <a href="#contacts" class="btn-card">Записаться</a>
+    </div>
+
+    <div class="program-card reveal reveal-delay-3">
+      <span class="card-icon">⚡</span>
+      <div class="card-title">Функциональный тренинг</div>
+      <p class="card-desc">Тренировки всего тела с упором на движение, координацию и атлетические качества.</p>
+      <ul class="card-features">
+        <li>CrossFit-методики</li>
+        <li>Работа с весом тела и TRX</li>
+        <li>Развитие гибкости и баланса</li>
+        <li>Групповые и персональные форматы</li>
+      </ul>
+      <a href="#contacts" class="btn-card">Записаться</a>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- ===== TRAINERS ===== -->
+<section id="trainers">
+  <div class="section-header reveal">
+    <span class="section-label">Наша команда</span>
+    <h2 class="section-title">ТРЕНЕРЫ <span class="title-accent">ЧЕМПИОНЫ</span></h2>
+    <p class="section-sub">Сертифицированные специалисты с соревновательным опытом, которые знают путь к победе изнутри.</p>
+  </div>
+
+  <div class="trainers-grid">
+    <div class="trainer-card reveal reveal-delay-1">
+      <div class="trainer-avatar">💪</div>
+      <div class="trainer-name">Алексей Громов</div>
+      <div class="trainer-spec">Силовые тренировки</div>
+      <span class="trainer-exp">Опыт: 12 лет</span>
+      <p class="trainer-bio">Мастер спорта по пауэрлифтингу. Чемпион России 2019. Специализируется на работе с максимальными весами и постановке техники базовых движений.</p>
+    </div>
+
+    <div class="trainer-card reveal reveal-delay-2">
+      <div class="trainer-avatar">🏃</div>
+      <div class="trainer-name">Мария Волкова</div>
+      <div class="trainer-spec">Кардио & Похудение</div>
+      <span class="trainer-exp">Опыт: 8 лет</span>
+      <p class="trainer-bio">Сертифицированный нутрициолог и HIIT-тренер. Помогла более 500 клиентам избавиться от лишнего веса и изменить образ жизни навсегда.</p>
+    </div>
+
+    <div class="trainer-card reveal reveal-delay-3">
+      <div class="trainer-avatar">🥇</div>
+      <div class="trainer-name">Дмитрий Сталь</div>
+      <div class="trainer-spec">Функциональный тренинг</div>
+      <span class="trainer-exp">Опыт: 10 лет</span>
+      <p class="trainer-bio">CrossFit Level 3 Trainer. Призёр чемпионата Европы по функциональному многоборью. Создаёт уникальные программы под спортивные цели каждого клиента.</p>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- ===== PRICING ===== -->
+<section id="pricing">
+  <div class="section-header reveal">
+    <span class="section-label">Абонементы</span>
+    <h2 class="section-title">ПРОЗРАЧНЫЕ <span class="title-accent">ЦЕНЫ</span></h2>
+    <p class="section-sub">Никаких скрытых платежей. Выбери подходящий тариф и начни трансформацию уже сегодня.</p>
+  </div>
+
+  <div class="pricing-grid">
+    <div class="price-card reveal reveal-delay-1">
+      <div class="price-name">Старт</div>
+      <div class="price-amount">
+        <span class="price-num"><sup>₽</sup>2 900</span>
+      </div>
+      <div class="price-period">в месяц</div>
+      <div class="price-divider"></div>
+      <ul class="price-list">
+        <li><span class="check">✔</span> Тренажёрный зал</li>
+        <li><span class="check">✔</span> 12 посещений/месяц</li>
+        <li><span class="check">✔</span> Вводный инструктаж</li>
+        <li><span class="check">✔</span> Раздевалки и душ</li>
+        <li class="disabled"><span class="check">✗</span> Групповые занятия</li>
+        <li class="disabled"><span class="check">✗</span> Персональный тренер</li>
+        <li class="disabled"><span class="check">✗</span> Консультация нутрициолога</li>
+      </ul>
+      <button class="btn-price" onclick="document.getElementById('contacts').scrollIntoView({behavior:'smooth'})">Выбрать</button>
+    </div>
+
+    <div class="price-card featured reveal reveal-delay-2">
+      <div class="price-badge">ХИТ ПРОДАЖ</div>
+      <div class="price-name">Про</div>
+      <div class="price-amount">
+        <span class="price-num"><sup>₽</sup>4 900</span>
+      </div>
+      <div class="price-period">в месяц</div>
+      <div class="price-divider"></div>
+      <ul class="price-list">
+        <li><span class="check">✔</span> Тренажёрный зал</li>
+        <li><span class="check">✔</span> Безлимит посещений</li>
+        <li><span class="check">✔</span> 8 групповых занятий</li>
+        <li><span class="check">✔</span> 2 занятия с тренером</li>
+        <li><span class="check">✔</span> Раздевалки и душ</li>
+        <li><span class="check">✔</span> Программа питания</li>
+        <li class="disabled"><span class="check">✗</span> Консультация нутрициолога</li>
+      </ul>
+      <button class="btn-price solid" onclick="document.getElementById('contacts').scrollIntoView({behavior:'smooth'})">Выбрать</button>
+    </div>
+
+    <div class="price-card reveal reveal-delay-3">
+      <div class="price-name">Безлимит</div>
+      <div class="price-amount">
+        <span class="price-num"><sup>₽</sup>7 900</span>
+      </div>
+      <div class="price-period">в месяц</div>
+      <div class="price-divider"></div>
+      <ul class="price-list">
+        <li><span class="check">✔</span> Тренажёрный зал 24/7</li>
+        <li><span class="check">✔</span> Безлимит всего</li>
+        <li><span class="check">✔</span> Все групповые занятия</li>
+        <li><span class="check">✔</span> 4 занятия с тренером</li>
+        <li><span class="check">✔</span> Консультация нутрициолога</li>
+        <li><span class="check">✔</span> Зона восстановления</li>
+        <li><span class="check">✔</span> Гостевой визит × 2</li>
+      </ul>
+      <button class="btn-price" onclick="document.getElementById('contacts').scrollIntoView({behavior:'smooth'})">Выбрать</button>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- ===== CONTACTS ===== -->
+<section id="contacts">
+  <div class="section-header reveal">
+    <span class="section-label">Связаться с нами</span>
+    <h2 class="section-title">НАЧНИ <span class="title-accent">ПРЯМО СЕЙЧАС</span></h2>
+    <p class="section-sub">Запишись на первое бесплатное занятие — оставь заявку и мы свяжемся с тобой в течение часа.</p>
+  </div>
+
+  <div class="contacts-wrap">
+    <div class="reveal">
+      <ul class="contact-info-list">
+        <li>
+          <span class="contact-icon">📍</span>
+          <div>
+            <div class="contact-detail-label">Адрес</div>
+            <div class="contact-detail-val">
+              ул. Спортивная, д. 14, Москва
+              <small>Ближайшее метро: Спортивная (3 мин.)</small>
+            </div>
+          </div>
+        </li>
+        <li>
+          <span class="contact-icon">📞</span>
+          <div>
+            <div class="contact-detail-label">Телефон</div>
+            <div class="contact-detail-val">
+              +7 (495) 123-45-67
+              <small>Звонки и WhatsApp</small>
+            </div>
+          </div>
+        </li>
+        <li>
+          <span class="contact-icon">⏰</span>
+          <div>
+            <div class="contact-detail-label">Часы работы</div>
+            <div class="contact-detail-val">
+              Пн–Пт: 06:00 — 24:00
+              <small>Сб–Вс: 08:00 — 22:00</small>
+            </div>
+          </div>
+        </li>
+        <li>
+          <span class="contact-icon">✉️</span>
+          <div>
+            <div class="contact-detail-label">Email</div>
+            <div class="contact-detail-val">
+              info@irongym.ru
+              <small>Ответим в течение 2 часов</small>
+            </div>
+          </div>
+        </li>
+      </ul>
+
+      <div style="background:var(--bg3);border:1px solid var(--border);border-radius:6px;padding:1.5rem 2rem;">
+        <div style="font-family:'Oswald',sans-serif;font-size:1.1rem;font-weight:600;text-transform:uppercase;margin-bottom:0.5rem;">🎁 Первое занятие бесплатно</div>
+        <p style="color:var(--text-muted);font-size:0.875rem;line-height:1.6;">Запишись на пробную тренировку — никаких обязательств. Ты оцениваешь зал, оборудование и тренера. Мы показываем всё как есть.</p>
+      </div>
+    </div>
+
+    <div class="contact-form reveal reveal-delay-2">
+      <div class="form-title">Записаться на тренировку</div>
+      <p class="form-sub">Заполни форму и тренер свяжется с тобой для подбора удобного времени.</p>
+      <form id="signupForm" onsubmit="handleSubmit(event)">
+        <div class="form-group">
+          <label for="name">Имя</label>
+          <input type="text" id="name" class="form-control" placeholder="Как тебя зовут?" required />
+        </div>
+        <div class="form-group">
+          <label for="phone">Телефон</label>
+          <input type="tel" id="phone" class="form-control" placeholder="+7 (___) ___-__-__" required />
+        </div>
+        <div class="form-group">
+          <label for="goal">Цель тренировок</label>
+          <select id="goal" class="form-control">
+            <option value="">— Выберите цель —</option>
+            <option>Набор мышечной массы</option>
+            <option>Похудение</option>
+            <option>Улучшение выносливости</option>
+            <option>Поддержание формы</option>
+            <option>Подготовка к соревнованиям</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="program">Программа</label>
+          <select id="program" class="form-control">
+            <option value="">— Тип тренировок —</option>
+            <option>Силовые тренировки</option>
+            <option>Кардио</option>
+            <option>Функциональный тренинг</option>
+            <option>Персональные тренировки</option>
+          </select>
+        </div>
+        <button type="submit" class="btn-submit">Записаться бесплатно →</button>
+        <p class="form-note">Нажимая кнопку, вы соглашаетесь с обработкой персональных данных</p>
+        <div class="success-msg" id="successMsg">
+          ✅ Заявка принята! Мы свяжемся с вами в течение часа.
+        </div>
+      </form>
+    </div>
+  </div>
+</section>
+
+<!-- ===== FOOTER ===== -->
+<footer>
+  <div class="footer-logo"><span>IRON</span> GYM</div>
+  <p class="footer-tagline">Сила. Характер. Результат.</p>
+  <ul class="footer-nav">
+    <li><a href="#programs">Программы</a></li>
+    <li><a href="#trainers">Тренеры</a></li>
+    <li><a href="#pricing">Цены</a></li>
+    <li><a href="#contacts">Контакты</a></li>
+  </ul>
+  <p class="footer-copy">© 2026 <span>IRON GYM</span>. Все права защищены.</p>
+</footer>
+
+<script>
+  // ===== NAVBAR scroll =====
+  const navbar = document.getElementById('navbar');
+  window.addEventListener('scroll', () => {
+    navbar.classList.toggle('scrolled', window.scrollY > 60);
+  });
+
+  // ===== BURGER =====
+  const burger = document.getElementById('burger');
+  const mobileMenu = document.getElementById('mobileMenu');
+
+  burger.addEventListener('click', () => {
+    burger.classList.toggle('open');
+    mobileMenu.classList.toggle('open');
+  });
+
+  document.querySelectorAll('.mobile-link').forEach(link => {
+    link.addEventListener('click', () => {
+      burger.classList.remove('open');
+      mobileMenu.classList.remove('open');
+    });
+  });
+
+  // close menu on outside click
+  document.addEventListener('click', (e) => {
+    if (!navbar.contains(e.target) && !mobileMenu.contains(e.target)) {
+      burger.classList.remove('open');
+      mobileMenu.classList.remove('open');
+    }
+  });
+
+  // ===== SCROLL REVEAL =====
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.12 });
+
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+  // ===== FORM SUBMIT =====
+  function handleSubmit(e) {
+    e.preventDefault();
+    const btn = document.querySelector('.btn-submit');
+    btn.textContent = 'Отправляем...';
+    btn.disabled = true;
+    setTimeout(() => {
+      document.getElementById('successMsg').style.display = 'block';
+      document.getElementById('signupForm').reset();
+      btn.textContent = 'Записаться бесплатно →';
+      btn.disabled = false;
+    }, 1200);
+  }
+
+  // ===== PHONE MASK =====
+  const phoneInput = document.getElementById('phone');
+  if (phoneInput) {
+    phoneInput.addEventListener('input', function () {
+      let v = this.value.replace(/\D/g, '');
+      if (v.startsWith('8')) v = '7' + v.slice(1);
+      if (v.startsWith('7')) {
+        this.value = '+7 (' + v.slice(1,4) + ') ' + v.slice(4,7) + '-' + v.slice(7,9) + '-' + v.slice(9,11);
+      }
+    });
+  }
+</script>
+</body>
+</html>
